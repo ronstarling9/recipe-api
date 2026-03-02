@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain Knowledge Defensibility Report - Recipe API</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0f1117;
+            --card: #1a1d29;
+            --border: #2a2d3a;
+            --text: #e1e1e6;
+            --proprietary: #ff4d4d;
+            --refined: #ffab40;
+            --standard: #4caf50;
+        }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; margin: 2rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .card { background: var(--card); border: 1px solid var(--border); padding: 1.5rem; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .badge-prop { background: var(--proprietary); color: white; }
+        .badge-ref { background: var(--refined); color: #1a1d29; }
+        .badge-std { background: var(--standard); color: white; }
+        h1, h2 { color: #fff; }
+    </style>
+</head>
+<body>
+    <h1>Recipe API Defensibility Assessment</h1>
+    <div class="grid">
+        <div class="card">
+            <h3>Defensibility Rating</h3>
+            <div style="font-size: 3rem; font-weight: bold; color: var(--refined);">3.5 / 10</div>
+            <p>Overall Rating: LOW-MEDIUM</p>
+        </div>
+        <div class="card">
+            <h3>Findings Summary</h3>
+            <ul>
+                <li>Proprietary: 0</li>
+                <li>Domain-Refined: 3</li>
+                <li>Standard: 2</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div style="max-width: 200px; margin: auto;">
+                <canvas id="tierChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Proprietary & Refined Logic Detail</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Finding</th>
+                    <th>Module</th>
+                    <th>Tier</th>
+                    <th>Complexity</th>
+                    <th>Evidence Category</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Relational Data Seeding Engine</td>
+                    <td>Lifecycle</td>
+                    <td><span class="badge badge-ref">Domain-Refined</span></td>
+                    <td>Medium</td>
+                    <td>Domain Integration</td>
+                </tr>
+                <tr>
+                    <td>Relational Integrity Guard</td>
+                    <td>Data Integrity</td>
+                    <td><span class="badge badge-ref">Domain-Refined</span></td>
+                    <td>Simple</td>
+                    <td>Experience-Derived</td>
+                </tr>
+                <tr>
+                    <td>Structured Domain Dataset Mapping</td>
+                    <td>Content</td>
+                    <td><span class="badge badge-ref">Domain-Refined</span></td>
+                    <td>Medium</td>
+                    <td>Domain Integration</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        new Chart(document.getElementById('tierChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Proprietary', 'Refined', 'Standard'],
+                datasets: [{
+                    data: [0, 3, 2],
+                    backgroundColor: ['#ff4d4d', '#ffab40', '#4caf50'],
+                    borderWidth: 0
+                }]
+            },
+            options: { 
+                plugins: { 
+                    legend: { display: false } 
+                } 
+            }
+        });
+    </script>
+</body>
+</html>
