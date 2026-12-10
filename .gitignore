@@ -20,3 +20,7 @@ tasks/
 # Maven wrapper downloaded files
 mvnw.new
 wrapper/
+.aider*
+
+# Claude Code
+.claude/
