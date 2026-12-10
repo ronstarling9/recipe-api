@@ -76,6 +76,113 @@ class RecipeControllerTest {
                 .andExpect(jsonPath("$[0].title").value("Apple Pie"));
     }
 
+    private void createRecipes(int count) {
+        for (int i = 1; i <= count; i++) {
+            Recipe recipe = new Recipe();
+            recipe.setTitle(String.format("Recipe %03d", i));
+            recipe.setAuthor(testAuthor);
+            recipeRepository.save(recipe);
+        }
+    }
+
+    @Test
+    void shouldApplyDefaultPagingAndSortById() throws Exception {
+        createRecipes(25);
+
+        mockMvc.perform(get("/recipes"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "25"))
+                .andExpect(header().string("X-Total-Pages", "2"))
+                .andExpect(jsonPath("$.length()").value(20))
+                .andExpect(jsonPath("$[0].title").value("Recipe 001"))
+                .andExpect(jsonPath("$[19].title").value("Recipe 020"));
+    }
+
+    @Test
+    void shouldReturnRequestedPage() throws Exception {
+        createRecipes(12);
+
+        mockMvc.perform(get("/recipes").param("page", "1").param("size", "5"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "12"))
+                .andExpect(header().string("X-Total-Pages", "3"))
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[0].title").value("Recipe 006"))
+                .andExpect(jsonPath("$[4].title").value("Recipe 010"));
+    }
+
+    @Test
+    void shouldReturnEmptyArrayForPageBeyondEnd() throws Exception {
+        createRecipes(3);
+
+        mockMvc.perform(get("/recipes").param("page", "5"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "3"))
+                .andExpect(header().string("X-Total-Pages", "1"))
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void shouldSortByTitleDescending() throws Exception {
+        createRecipes(3);
+
+        mockMvc.perform(get("/recipes").param("sort", "title,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Recipe 003"))
+                .andExpect(jsonPath("$[2].title").value("Recipe 001"));
+    }
+
+    @Test
+    void shouldSortByIdDescending() throws Exception {
+        createRecipes(3);
+
+        mockMvc.perform(get("/recipes").param("sort", "id,desc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("Recipe 003"))
+                .andExpect(jsonPath("$[2].title").value("Recipe 001"));
+    }
+
+    @Test
+    void shouldCapPageSizeAt100() throws Exception {
+        createRecipes(105);
+
+        mockMvc.perform(get("/recipes").param("size", "500"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "105"))
+                .andExpect(header().string("X-Total-Pages", "2"))
+                .andExpect(jsonPath("$.length()").value(100));
+    }
+
+    @Test
+    void shouldRejectUnknownSortField() throws Exception {
+        mockMvc.perform(get("/recipes").param("sort", "author"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectNestedSortField() throws Exception {
+        mockMvc.perform(get("/recipes").param("sort", "author.name,asc"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectInvalidSortDirection() throws Exception {
+        mockMvc.perform(get("/recipes").param("sort", "title,sideways"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectNegativePage() throws Exception {
+        mockMvc.perform(get("/recipes").param("page", "-1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldRejectNonNumericPage() throws Exception {
+        mockMvc.perform(get("/recipes").param("page", "abc"))
+                .andExpect(status().isBadRequest());
+    }
+
     @Test
     void shouldGetRecipeById() throws Exception {
         Recipe recipe = new Recipe();
