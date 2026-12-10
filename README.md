@@ -47,11 +47,19 @@ The API starts on `http://localhost:8080`.
 
 | Method | Endpoint       | Description         |
 |--------|----------------|---------------------|
-| GET    | /recipes       | List all recipes    |
+| GET    | /recipes       | List recipes (paged)|
 | GET    | /recipes/{id}  | Get recipe by ID    |
 | POST   | /recipes       | Create a recipe     |
 | PUT    | /recipes/{id}  | Update a recipe     |
 | DELETE | /recipes/{id}  | Delete a recipe     |
+
+`GET /recipes` supports paging and sorting, for example `/recipes?page=0&size=10&sort=title,desc`:
+
+- `page`: zero-based page number (default `0`; negative values return 400)
+- `size`: page size (default `20`, maximum `100`; larger values are treated as `100`)
+- `sort`: `id` or `title`, optionally followed by `,asc` or `,desc` (default `id,asc`; other fields return 400)
+
+The body is a JSON array of recipes. The `X-Total-Count` and `X-Total-Pages` response headers give the totals.
 
 ### Ingredients
 
