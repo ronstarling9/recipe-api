@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -112,6 +113,56 @@ class IngredientControllerTest {
 
         mockMvc.perform(delete("/recipes/" + testRecipe.getId() + "/ingredients/" + ingredient.getId()))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void shouldReturn404WhenUpdatingIngredientThroughAnotherRecipe() throws Exception {
+        Ingredient ingredient = new Ingredient();
+        ingredient.setName("Butter");
+        ingredient.setQuantity(1.0f);
+        ingredient.setUnit("stick");
+        ingredient.setRecipe(testRecipe);
+        ingredient = ingredientRepository.save(ingredient);
+
+        Recipe otherRecipe = new Recipe();
+        otherRecipe.setTitle("Other Recipe");
+        otherRecipe.setAuthor(testRecipe.getAuthor());
+        otherRecipe = recipeRepository.save(otherRecipe);
+
+        Ingredient update = new Ingredient();
+        update.setName("changed");
+        update.setQuantity(1.0f);
+        update.setUnit("x");
+
+        mockMvc.perform(put("/recipes/" + otherRecipe.getId() + "/ingredients/" + ingredient.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(update)))
+                .andExpect(status().isNotFound());
+
+        Ingredient unchanged = ingredientRepository.findById(ingredient.getId()).orElseThrow();
+        assertEquals("Butter", unchanged.getName());
+        assertEquals(1.0f, unchanged.getQuantity());
+        assertEquals("stick", unchanged.getUnit());
+    }
+
+    @Test
+    void shouldReturn404WhenDeletingIngredientThroughAnotherRecipe() throws Exception {
+        Ingredient ingredient = new Ingredient();
+        ingredient.setName("Salt");
+        ingredient.setQuantity(1.0f);
+        ingredient.setUnit("tsp");
+        ingredient.setRecipe(testRecipe);
+        ingredient = ingredientRepository.save(ingredient);
+
+        Recipe otherRecipe = new Recipe();
+        otherRecipe.setTitle("Other Recipe");
+        otherRecipe.setAuthor(testRecipe.getAuthor());
+        otherRecipe = recipeRepository.save(otherRecipe);
+
+        mockMvc.perform(delete("/recipes/" + otherRecipe.getId() + "/ingredients/" + ingredient.getId()))
+                .andExpect(status().isNotFound());
+
+        assertTrue(ingredientRepository.existsById(ingredient.getId()));
     }
 
     @Test
