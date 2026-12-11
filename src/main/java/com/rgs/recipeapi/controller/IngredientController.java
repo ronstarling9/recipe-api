@@ -50,7 +50,7 @@ public class IngredientController {
         if (!recipeRepository.existsById(recipeId)) {
             return ResponseEntity.notFound().build();
         }
-        return ingredientRepository.findById(ingredientId)
+        return ingredientRepository.findByIdAndRecipeId(ingredientId, recipeId)
                 .map(existing -> {
                     existing.setName(ingredient.getName());
                     existing.setQuantity(ingredient.getQuantity());
@@ -66,7 +66,7 @@ public class IngredientController {
         if (!recipeRepository.existsById(recipeId)) {
             return ResponseEntity.notFound().build();
         }
-        if (ingredientRepository.existsById(ingredientId)) {
+        if (ingredientRepository.findByIdAndRecipeId(ingredientId, recipeId).isPresent()) {
             ingredientRepository.deleteById(ingredientId);
             return ResponseEntity.noContent().build();
         }
